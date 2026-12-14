@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1211 算力基础训心得梳理</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧭</text></svg>">
+<style>
+  :root{
+    --bg:#0a0d12;
+    --bg-2:#0e131a;
+    --panel:#121821;
+    --panel-2:#161d27;
+    --line:#222b38;
+    --line-soft:#1a222d;
+    --text:#d3dae4;
+    --text-2:#9aa5b5;
+    --text-3:#6b7686;
+    --amber:#e8a765;
+    --amber-dim:#b57f4a;
+    --cyan:#6fb3c9;
+    --red:#d2695c;
+    --radius:11px;
+    --shadow:0 1px 0 rgba(255,255,255,.03), 0 18px 40px -28px rgba(0,0,0,.9);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 12% -8%, rgba(232,167,101,.055), transparent 60%),
+      radial-gradient(900px 500px at 92% 4%, rgba(111,179,201,.045), transparent 62%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",sans-serif;
+    font-size:16px;
+    line-height:1.9;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  ::selection{background:rgba(232,167,101,.24);color:#fff;}
+
+  /* 顶部阅读进度 */
+  #progress{
+    position:fixed;top:0;left:0;height:2px;width:0%;
+    background:linear-gradient(90deg,var(--amber-dim),var(--amber),#f5d9b0);
+    z-index:200;transition:width .08s linear;
+  }
+
+  .layout{
+    display:grid;
+    grid-template-columns:274px minmax(0,1fr);
+    max-width:1400px;
+    margin:0 auto;
+  }
+
+  /* 侧边目录 */
+  aside{
+    position:sticky;top:0;align-self:start;
+    height:100vh;overflow-y:auto;
+    padding:34px 18px 40px 26px;
+    border-right:1px solid var(--line-soft);
+  }
+  aside::-webkit-scrollbar{width:6px;}
+  aside::-webkit-scrollbar-thumb{background:#1e2836;border-radius:3px;}
+  .brand{
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--text-3);margin-bottom:6px;
+  }
+  .brand-name{
+    font-size:15px;font-weight:600;color:#e9eef6;line-height:1.5;
+    margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--line-soft);
+  }
+  nav a{
+    display:block;position:relative;
+    padding:7px 10px 7px 14px;
+    color:var(--text-2);text-decoration:none;font-size:13.5px;
+    border-left:2px solid transparent;
+    border-radius:0 6px 6px 0;
+    transition:color .18s,background .18s,border-color .18s;
+  }
+  nav a:hover{color:#eef3fa;background:rgba(255,255,255,.032);}
+  nav a.active{
+    color:var(--amber);border-left-color:var(--amber);
+    background:linear-gradient(90deg,rgba(232,167,101,.1),transparent);
+  }
+  nav a .n{
+    display:inline-block;width:20px;color:var(--text-3);
+    font-variant-numeric:tabular-nums;font-size:11.5px;
+  }
+  nav a.active .n{color:var(--amber-dim);}
+  nav .sub{
+    font-size:12.5px;padding-left:38px;padding-top:4px;padding-bottom:4px;
+    color:var(--text-3);border-left-color:transparent;
+  }
+  nav .sub:hover{color:var(--text-2);}
+  nav .group{height:10px;}
+
+  /* 主内容 */
+  main{
+    padding:0 clamp(20px,4vw,64px) 120px;
+    min-width:0;
+  }
+  .wrap{max-width:830px;margin:0 auto;}
+
+  header.hero{
+    padding:76px 0 44px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:46px;
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:9px;
+    font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--amber-dim);margin-bottom:20px;
+  }
+  .eyebrow::before{
+    content:"";width:26px;height:1px;background:var(--amber-dim);display:inline-block;
+  }
+  h1{
+    font-size:clamp(30px,4.4vw,45px);
+    line-height:1.24;margin:0 0 18px;font-weight:700;
+    letter-spacing:-.015em;color:#f2f6fb;
+  }
+  h1 .accent{
+    background:linear-gradient(180deg,transparent 62%,rgba(232,167,101,.24) 62%);
+    padding:0 4px;
+  }
+  .lede{
+    font-size:16.5px;color:var(--text-2);max-width:660px;
+    margin:0 0 26px;line-height:1.95;
+  }
+  .meta{
+    display:flex;flex-wrap:wrap;gap:10px;
+  }
+  .chip{
+    font-size:12.5px;color:var(--text-2);
+    border:1px solid var(--line);background:var(--panel);
+    padding:4px 12px;border-radius:999px;
+    font-variant-numeric:tabular-nums;
+  }
+  .chip b{color:var(--amber);font-weight:600;}
+
+  /* 章节 */
+  section{
+    padding-top:26px;margin-bottom:64px;
+    scroll-margin-top:24px;
+  }
+  .sec-head{
+    display:flex;align-items:flex-start;gap:16px;
+    padding-bottom:16px;margin-bottom:28px;
+    border-bottom:1px solid var(--line);
+  }
+  .sec-no{
+    flex:none;width:42px;height:42px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    border:1px solid rgba(232,167,101,.34);
+    color:var(--amber);font-size:14px;font-weight:600;
+    font-variant-numeric:tabular-nums;
+    background:rgba(232,167,101,.055);
+    position:relative;top:3px;
+  }
+  .sec-head h2{
+    margin:0;font-size:clamp(21px,2.6vw,26px);font-weight:650;
+    letter-spacing:-.01em;color:#eef3fa;line-height:1.4;
+  }
+  .sec-head .en{
+    display:block;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--text-3);font-weight:400;margin-top:5px;
+  }
+
+  h3{
+    font-size:17.5px;font-weight:600;color:#e6edf6;
+    margin:40px 0 14px;padding-left:13px;
+    border-left:2px solid var(--amber-dim);
+    line-height:1.55;
+  }
+  h3:first-of-type{margin-top:8px;}
+  h3 .idx{color:var(--amber-dim);font-variant-numeric:tabular-nums;margin-right:9px;font-weight:500;}
+
+  p{margin:0 0 15px;}
+  strong{color:#f0c895;font-weight:600;}
+  em{font-style:normal;color:var(--cyan);}
+
+  ul,ol{margin:0 0 17px;padding-left:20px;}
+  li{margin-bottom:9px;}
+  li::marker{color:var(--text-3);}
+  ol li::marker{color:var(--amber-dim);font-variant-numeric:tabular-nums;}
+
+  /* 引用 / 金句 */
+  blockquote{
+    margin:22px 0;padding:20px 24px 20px 26px;
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-left:2px solid var(--amber);
+    border-radius:0 var(--radius) var(--radius) 0;
+    color:#dbe3ee;font-size:15.5px;line-height:1.9;
+    position:relative;
+  }
+  blockquote::before{
+    content:"“";position:absolute;top:2px;left:9px;
+    font-size:38px;color:rgba(232,167,101,.22);font-family:Georgia,serif;line-height:1;
+  }
+  blockquote .who{
+    display:block;margin-top:10px;font-size:12.5px;color:var(--text-3);letter-spacing:.04em;
+  }
+  blockquote p{margin:0;}
+
+  /* 卡片网格 */
+  .grid{display:grid;gap:14px;margin:20px 0 24px;}
+  .g3{grid-template-columns:repeat(3,1fr);}
+  .g2{grid-template-columns:repeat(2,1fr);}
+  .card{
+    background:linear-gradient(180deg,var(--panel-2),rgba(18,24,33,.7));
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 18px;box-shadow:var(--shadow);
+    transition:border-color .2s,transform .2s;
+  }
+  .card:hover{border-color:#2f3b4c;transform:translateY(-1px);}
+  .card .k{
+    font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--text-3);margin-bottom:7px;
+  }
+  .card .v{font-size:15px;color:#e9eff7;font-weight:600;line-height:1.6;}
+  .card .d{font-size:13px;color:var(--text-2);margin-top:6px;line-height:1.75;}
+
+  /* 数字卡 */
+  .stat{display:flex;gap:14px;flex-wrap:wrap;margin:20px 0 24px;}
+  .stat .item{
+    flex:1 1 180px;
+    background:rgba(232,167,101,.045);
+    border:1px solid rgba(232,167,101,.17);
+    border-radius:var(--radius);padding:16px 18px;
+  }
+  .stat .num{
+    font-size:26px;font-weight:650;color:var(--amber);
+    font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.2;
+  }
+  .stat .lbl{font-size:12.5px;color:var(--text-2);margin-top:5px;}
+
+  /* 表格 */
+  .tbl-wrap{overflow-x:auto;margin:20px 0 24px;border:1px solid var(--line);border-radius:var(--radius);}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--panel);}
+  th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:top;}
+  th{
+    background:rgba(255,255,255,.022);color:var(--text-2);
+    font-weight:600;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;
+  }
+  tr:last-child td{border-bottom:none;}
+  td strong{font-variant-numeric:tabular-nums;}
+
+  /* 时间轴 */
+  .timeline{margin:24px 0 26px;padding-left:22px;position:relative;}
+  .timeline::before{
+    content:"";position:absolute;left:5px;top:8px;bottom:8px;width:1px;
+    background:linear-gradient(180deg,var(--amber-dim),rgba(232,167,101,.05));
+  }
+  .tl-item{position:relative;padding:0 0 24px 20px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-item::before{
+    content:"";position:absolute;left:-21px;top:9px;
+    width:7px;height:7px;border-radius:50%;
+    background:var(--bg);border:1px solid var(--amber);
+  }
+  .tl-item .yr{
+    font-size:12.5px;letter-spacing:.1em;color:var(--amber);
+    font-variant-numeric:tabular-nums;font-weight:600;
+  }
+  .tl-item .tt{font-size:15.5px;color:#e9eff7;font-weight:600;margin:3px 0 4px;}
+  .tl-item .dd{font-size:14px;color:var(--text-2);line-height:1.8;}
+
+  /* 流程条 */
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:20px 0 24px;}
+  .flow .step{
+    background:var(--panel-2);border:1px solid var(--line);
+    border-radius:8px;padding:9px 15px;font-size:13.5px;color:#dbe3ee;
+    font-variant-numeric:tabular-nums;
+  }
+  .flow .arrow{color:var(--amber-dim);font-size:13px;}
+
+  /* 提示条 */
+  .note{
+    display:flex;gap:11px;margin:20px 0;
+    padding:14px 17px;border-radius:9px;
+    background:rgba(111,179,201,.05);
+    border:1px solid rgba(111,179,201,.18);
+    font-size:13.5px;color:#a9c6d2;line-height:1.8;
+  }
+  .note .ico{color:var(--cyan);flex:none;font-weight:700;}
+  .note a{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(111,179,201,.35);}
+  .note a:hover{border-bottom-color:var(--cyan);}
+
+  .flag{
+    display:inline-block;font-size:11.5px;
+    color:var(--red);border:1px solid rgba(210,105,92,.32);
+    background:rgba(210,105,92,.07);
+    padding:1px 8px;border-radius:5px;margin:0 2px;
+    vertical-align:1px;font-variant-numeric:tabular-nums;
+  }
+
+  /* 人物卡 */
+  .people{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:22px 0 8px;}
+  .person{
+    border:1px solid var(--line);border-radius:9px;padding:14px 16px;
+    background:rgba(22,29,39,.55);
+    transition:border-color .2s,background .2s;
+  }
+  .person:hover{border-color:#33405280;background:rgba(26,34,45,.8);}
+  .person .nm{font-size:14.5px;font-weight:600;color:#eef3fa;}
+  .person .nm span{font-weight:400;color:var(--text-3);font-size:12.5px;margin-left:7px;}
+  .person .co{font-size:13px;color:var(--cyan);margin:4px 0 6px;}
+  .person .bio{font-size:12.5px;color:var(--text-2);line-height:1.75;}
+
+  hr.sep{border:none;border-top:1px solid var(--line-soft);margin:34px 0;}
+
+  footer{
+    max-width:830px;margin:0 auto;padding-top:34px;
+    border-top:1px solid var(--line);
+    font-size:12.5px;color:var(--text-3);line-height:1.9;
+  }
+  footer .f-title{color:var(--text-2);letter-spacing:.1em;text-transform:uppercase;font-size:11px;margin-bottom:8px;}
+
+  #top{
+    position:fixed;right:26px;bottom:28px;z-index:120;
+    width:40px;height:40px;border-radius:50%;
+    background:var(--panel);border:1px solid var(--line);
+    color:var(--text-2);cursor:pointer;font-size:15px;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s,color .2s;
+    box-shadow:0 10px 26px -14px #000;
+  }
+  #top.on{opacity:1;pointer-events:auto;}
+  #top:hover{color:var(--amber);transform:translateY(-2px);}
+
+  /* ========== 第二部分：篇头 / 题库 ========== */
+  nav .nav-group{
+    font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:#5a6573;margin:20px 0 7px 10px;font-weight:500;
+  }
+  nav .nav-group:first-of-type{margin-top:2px;}
+
+  .part{
+    margin:0 0 10px;padding:54px 0 36px;
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line-soft);
+  }
+  .part-no{
+    font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--amber-dim);margin-bottom:14px;
+  }
+  .part h2{
+    font-size:clamp(26px,3.4vw,34px);margin:0 0 16px;font-weight:700;
+    letter-spacing:-.015em;color:#f2f6fb;line-height:1.3;
+  }
+  .part p{color:var(--text-2);max-width:660px;font-size:15.5px;}
+
+  .qa{display:grid;gap:9px;margin:22px 0 26px;}
+  details.qa-item{
+    border:1px solid var(--line);border-radius:9px;
+    background:rgba(22,29,39,.5);
+    transition:border-color .2s,background .2s;
+  }
+  details.qa-item:hover{border-color:#33404f;}
+  details.qa-item[open]{background:rgba(26,34,45,.8);border-color:#3a4757;}
+  details.qa-item>summary{
+    list-style:none;cursor:pointer;position:relative;
+    padding:13px 42px 13px 50px;font-size:14.5px;color:#e4ebf4;
+    line-height:1.7;font-weight:500;
+  }
+  details.qa-item>summary::-webkit-details-marker{display:none;}
+  details.qa-item>summary::after{
+    content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);
+    color:var(--text-3);font-size:16px;line-height:1;
+  }
+  details.qa-item[open]>summary::after{content:"−";color:var(--amber);}
+  .qno{
+    position:absolute;left:15px;top:13px;font-size:11.5px;
+    color:var(--amber-dim);font-variant-numeric:tabular-nums;letter-spacing:.03em;
+  }
+  .ans{
+    padding:13px 20px 15px 50px;color:var(--text-2);
+    font-size:14px;line-height:1.9;border-top:1px solid var(--line-soft);
+  }
+  .ans strong{color:#e8c08c;}
+  .qa-block-title{
+    display:flex;align-items:center;gap:12px;margin:36px 0 14px;
+    font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--text-3);
+  }
+  .qa-block-title::after{content:"";flex:1;height:1px;background:var(--line-soft);}
+
+  @media (max-width:1000px){
+    .layout{grid-template-columns:1fr;}
+    aside{
+      position:sticky;top:0;height:auto;width:100%;
+      border-right:none;border-bottom:1px solid var(--line);
+      background:rgba(10,13,18,.94);backdrop-filter:blur(12px);
+      padding:14px 16px;z-index:100;overflow:visible;
+    }
+    aside .brand,.aside-search{display:none;}
+    .brand-name{margin-bottom:10px;padding-bottom:10px;font-size:13px;border-bottom:none;}
+    nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;}
+    nav::-webkit-scrollbar{height:0;}
+    nav a{
+      white-space:nowrap;border-left:none;border-bottom:2px solid transparent;
+      border-radius:5px 5px 0 0;padding:6px 10px;font-size:12.5px;
+    }
+    nav a.active{border-bottom-color:var(--amber);background:transparent;}
+    nav a .n{display:none;}
+    nav .sub,nav .group,nav .nav-group{display:none;}
+    header.hero{padding:46px 0 32px;}
+    .g3,.g2,.people{grid-template-columns:1fr;}
+    main{padding-bottom:80px;}
+  }
+  @media (max-width:560px){
+    body{font-size:15.5px;}
+    .sec-no{width:36px;height:36px;font-size:13px;}
+    .stat .num{font-size:22px;}
+    blockquote{padding:18px 18px 18px 22px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div class="layout">
+
+  <aside>
+    <div class="brand">Briefing Note</div>
+    <div class="brand-name">1211 算力基础训<br>心得梳理</div>
+    <nav id="toc">
+      <div class="nav-group">Part 01 · 心得梳理</div>
+      <a href="#s1"><span class="n">01</span>客户洞察与一线打法</a>
+      <a href="#s2"><span class="n">02</span>大客户观察：TX</a>
+      <a href="#s3"><span class="n">03</span>大客户观察：ZJ</a>
+      <a href="#s4"><span class="n">04</span>竞争格局：芯片与算力</a>
+      <a href="#s5"><span class="n">05</span>HW 侧技术与产品</a>
+      <a href="#s6"><span class="n">06</span>生态与适配</a>
+      <a href="#s7"><span class="n">07</span>大模型技术要点</a>
+      <a href="#s8"><span class="n">08</span>AI 发展史与产业轶事</a>
+
+      <div class="nav-group">Part 02 · 知识点全盘梳理</div>
+      <a href="#m1"><span class="n">Ⅰ</span>人工智能基础</a>
+      <a href="#m2"><span class="n">Ⅱ</span>大模型基础</a>
+      <a href="#m3"><span class="n">Ⅲ</span>昇腾全栈方案</a>
+      <a href="#m4"><span class="n">Ⅳ</span>鲲鹏全栈方案</a>
+      <a href="#m5"><span class="n">Ⅴ</span>华为云智能计算</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="wrap">
+
+      <header class="hero">
+        <div class="eyebrow">算力基础训 · 心得梳理</div>
+        <h1>1211 <span class="accent">算力基础训</span><br>心得梳理</h1>
+        <p class="lede">
+          构建属于客户经理自己的知识库，积累适合和客户分享的“关于产业、行业、产品的市场现状、奇闻轶事、谈资”。
+        </p>
+        <div class="meta">
+          <span class="chip">整理时间 · <b>2026 年 12 月 14 日</b></span>
+          <span class="chip">两部分 · <b>8</b> 章 + <b>5</b> 模块</span>
+          <span class="chip">口径 · 内部培训整理</span>
+        </div>
+      </header>
+
+      <!-- ============ 一 ============ -->
+      <section id="s1">
+        <div class="sec-head">
+          <div class="sec-no">01</div>
+          <h2>客户洞察与一线打法<span class="en">Customer Insight</span></h2>
+        </div>
+
+        <h3><span class="idx">1.1</span>要向客户学习——从「我们教客户」到「向头部厂商学」</h3>
+        <p>老师举的例子是他在 TX 做 <strong>Mars 某个功能优化</strong>的时候：里面有一个监控指标，客户跟他说“你们 MaaS 里面没有这个功能”，他当场就不知道这是什么东西。回去问研发，研发也不知道；再回去问客户，客户也没给他讲清楚这个指标。</p>
+        <p>他才反应过来：<strong>不是我们能力不行，是我们接触不到</strong>。HW 这边没有 C 端的业务场景，很多指标不是做不出来，而是<strong>根本不知道它存在</strong>。</p>
+        <p>对比很鲜明：以前做运营商，很多时候是我们去引导客户、教客户；现在很多时候，确实是<strong>要向这些头部的 OTT 厂商去学习</strong>。</p>
+
+        <h3><span class="idx">1.2</span>全链条观测</h3>
+        <p>对云厂商来说，全链条观测很关键。去年 Uber 和 Meta 都出过事——<strong>第一个季度就把研发预算烧光了，烧了 9 亿美元</strong>：开放免费 token 额度给员工，员工就疯狂烧，最后发现 AI 确实在跑，但<strong>价值在哪里没体现出来</strong>。所以钱花出去之后，必须有全链条的观测。</p>
+
+        <h3><span class="idx">1.3</span>工作流退潮，Agent 上场</h3>
+        <p>工作流（workflow）之前非常爆火，但 Agent 出现之后，大家就不想再搭工作流了，拉来拉去的很麻烦。</p>
+        <p>现在也就<strong>只有制造业、国计民生这类场景还需要搭工作流</strong>，其他行业基本都转 Agent 了。</p>
+
+        <h3><span class="idx">1.4</span>机房交付：第一步是工勘</h3>
+        <p>机房建设最重要的第一步是<strong>工勘</strong>，也是交付的第一步。</p>
+        <p>作为客户经理，不管你用什么方法——“去劝、去骗、去说服”——<strong>必须拉着服务经理、产品经理抓紧把工勘做了</strong>。</p>
+        <div class="note">
+          <span class="ico">!</span>
+          <span>之前有很多教训，就是没做工勘，最后发现设备放不进去机房。</span>
+        </div>
+
+        <h3><span class="idx">1.5</span>客户为什么偏爱定制机型</h3>
+        <p>很多客户希望做定制机型，互联网厂商喜欢定制机型，一是成本更可控，二是方便他们把一些涉 A 的东西装进去。</p>
+        <div class="grid g3">
+          <div class="card">
+            <div class="k">定制机型</div>
+            <div class="v">Flex</div>
+            <div class="d">为 DS 定制的典型</div>
+          </div>
+          <div class="card">
+            <div class="k">定制机型</div>
+            <div class="v">大禹</div>
+            <div class="d">为 ZJ 定制</div>
+          </div>
+          <div class="card">
+            <div class="k">定制机型</div>
+            <div class="v">银河</div>
+            <div class="d">为 TX 定制</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 二 ============ -->
+      <section id="s2">
+        <div class="sec-head">
+          <div class="sec-no">02</div>
+          <h2>大客户观察：TX<span class="en">Key Account · TX</span></h2>
+        </div>
+
+        <h3><span class="idx">2.1</span>加码自研模型，把关键业务交给姚顺雨</h3>
+        <p>TX 现在是在<strong>加码自研模型</strong>的，而且体现在很多地方。挖来<strong>姚顺雨</strong>之后——就是那位“身价 1.8 亿的男人”——现在包括 <strong>WorkBuddy</strong> 在内的很多重要业务都给了他，还有混元大模型、AI Infra 这一块，也一并交给他去做模型。</p>
+
+        <h3><span class="idx">2.2</span>HW 为什么想和 TX「强绑定」</h3>
+        <p>TX 这边比较特殊的一点：<strong>它用了一堆国产芯片</strong>——昇腾、昆仑芯、寒武纪等等，同时<strong>也大量用英伟达</strong>。不同芯片适配起来很麻烦，成本也高。</p>
+        <p>所以我们一直希望引导客户，能不能和昇腾做<strong>强绑定</strong>。今年任总也和姚顺雨见面了，去谈这件事。</p>
+        <p>姚顺雨的姿态非常低，情商也非常高，上来第一句话就是：</p>
+        <blockquote>
+          <p>我今年 28 岁，还非常年轻，但是却执掌着一块庞大的业务，我非常希望和您学习如何管理。</p>
+          <span class="who">—— 他对任总说的</span>
+        </blockquote>
+
+        <h3><span class="idx">2.3</span>内部各产品线「屁股是不一样的」</h3>
+        <p>TX 业务非常复杂，内部各产品线、各部门 <strong>“屁股是不一样的”</strong>，大家想要的东西都不一样。</p>
+        <p>比如当时 OTT3 和客户谈得很好，推进 WorkBuddy 这一块，但 <strong>HW 云那边很不开心</strong>：我给你 OTT3 提供支持，最后这些支持变成给了 TX 云、给了 WorkBuddy 这些我的竞争对手，那就不合适，所以一度想终止合作。但 OTT3 这边据理力争，希望 HW 云能给一点像 950 之类的支持，<strong>最后还是给了</strong>。</p>
+
+        <h3><span class="idx">2.4</span>需求量级</h3>
+        <div class="stat">
+          <div class="item">
+            <div class="num">70 万片 / 年</div>
+            <div class="lbl">TX 的芯片需求量级，量不小</div>
+          </div>
+          <div class="item">
+            <div class="num">1–2 GW</div>
+            <div class="lbl">对 DCN（数据中心网络）的规划要求，非常高</div>
+          </div>
+        </div>
+        <p>今年昇腾确实取得了一些进展，<strong>明年大概会有真正的突破，对 AL 这边有一定参考价值。</strong></p>
+      </section>
+
+      <!-- ============ 三 ============ -->
+      <section id="s3">
+        <div class="sec-head">
+          <div class="sec-no">03</div>
+          <h2>大客户观察：ZJ<span class="en">Key Account · ZJ</span></h2>
+        </div>
+
+        <h3><span class="idx">3.1</span>不同路线：用超级应用反哺模型迭代</h3>
+        <p>ZJ 的火山云走了一条<strong>不同的路线——以超级应用反哺模型迭代</strong>。</p>
+        <p>欧美厂商（尤其美国厂商）不理解 TikTok 这个模式。他们那边大模型盈利模式非常简单：<strong>API 卖算力</strong>。所以看到国内互联网厂商做这种商业闭环，他们完全不理解。</p>
+        <p>国内的情况是：各家 AI 的 API、token 都让你<strong>免费或较低价格使用</strong>，先让你慢慢离不开这个应用。</p>
+        <p>最典型的是微信、抖音这种霸榜产品——按用户数和日活排：</p>
+        <ol>
+          <li>微信</li>
+          <li>抖音</li>
+          <li>可能是豆包</li>
+          <li>红果短剧</li>
+        </ol>
+        <p>ZJ 系这些产品自己就能实现<strong>生态闭环</strong>，主要盈利来源是<strong>搜广推</strong>（搜索、广告、推荐）这类广告推送：用户点广告的时候，收入就已经产生了。所以它其实实现了自己的商业闭环。</p>
+
+        <h3><span class="idx">3.2</span>与 HW 的合作</h3>
+        <p>ZJ 和 HW 的合作比较久，23–24 年那个季度 Q1 的时候就开始与 HW 合作，当时用的是 <strong>910B</strong>，以及 Atlas 300I Duo 这类做视频处理的芯片。</p>
+        <p>现在 ZJ 的<strong>火山方舟也马上要改成 MaaS Seed</strong>，这是非常有增量的一个业务。</p>
+        <p>同时像<strong>汽水音乐</strong>，里面有很多 AI 生成内容、以及根据用户喜好做的 AI 生成，市场前景非常广阔。</p>
+
+        <h3><span class="idx">3.3</span>为什么互联网企业要自己训模型？</h3>
+        <p>很重要的一点：为什么这么多互联网企业要自己训大模型、做预训练？包括英伟达在内——<strong>只有你自己下场做这个东西，你才能理解客户、理解场景、理解模型厂商的诉求</strong>。这点也非常重要。</p>
+
+        <h3><span class="idx">3.4</span>ZJ 的两则轶事</h3>
+        <div class="grid g2">
+          <div class="card">
+            <div class="k">轶事 01</div>
+            <div class="v">自建去离子水厂</div>
+            <div class="d">ZJ 建数据中心、建机房需要大量去离子水——管道容易生菌，需要用去离子水作为工质做二次冲洗。这种工质水每周换一次、一次换大几百吨，成本很高，于是干脆直接建了个厂专门生产去离子水。</div>
+          </div>
+          <div class="card">
+            <div class="k">轶事 02</div>
+            <div class="v">芯片部门负责人离职</div>
+            <div class="d">ZJ 芯片部门的 Ada <span class="flag">待核</span> 核心负责人离职了，估计后面很难再流片，训练这块也很不顺利。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 四 ============ -->
+      <section id="s4">
+        <div class="sec-head">
+          <div class="sec-no">04</div>
+          <h2>竞争格局：芯片与算力<span class="en">Competitive Landscape</span></h2>
+        </div>
+
+        <h3><span class="idx">4.1</span>平头哥 PPU：“全栈协同” / “不足为虑”？</h3>
+        <p>PPU 的架构是<strong>类 CUDA</strong> 的，所有命令操作都非常方便简单，所以<strong>客户会更喜欢用它</strong>。24 年主打推理芯片，但现在逐渐往训练、超级节点方向转型。国内拿不到英伟达芯片之后，这一点尤其重要。</p>
+        <p>在<strong>智能驾驶</strong>领域，用 PPU 的非常多。而且它还能实现<strong>全栈协同</strong>的生态，是很重要的一个竞争对手。</p>
+        <p>隐忧在于：它依赖公版架构 Oryon 公版，较依赖外部代工，制程工艺没有实现自主化。未来如果有一天公版架构拿不到，PPU 肯定没法存活。</p>
+        <div class="note">
+          <span class="ico">↗</span>
+          <span>辅助信息：<a href="https://www.bilibili.com/video/BV1YgFKehE7A/?share_source=copy_web&amp;vd_source=3b5f6eb5f069402be68215b7943dab49" target="_blank" rel="noopener">【硬件科普】自研 Oryon 架构，高通在下什么棋?</a></span>
+        </div>
+
+        <h3><span class="idx">4.2</span>Intel vs AMD：制程落后，但生态是护城河</h3>
+        <ul>
+          <li><strong>制程</strong>：Intel 现在落后 AMD 至少一到两代。因为 AMD 在台积电代工，Intel 坚持用自有的 Fab 厂。</li>
+          <li><strong>份额</strong>：Intel 之前市场份额一直能保持 70% 以上，但现在因为制程差得实在太多，生态有粘性也不行，市占率有明显下滑。</li>
+          <li><strong>生态是 Intel 的强项</strong>：Intel 在生态投入上比 AMD 做得好，投入比例大概 <strong>10 : 1</strong>。CPU 设计的人力投入上两家持平，但<strong>生态建设的总人数上，Intel 是 AMD 的两倍</strong>。</li>
+        </ul>
+        <p>这些生态人力干什么——引导客户的路线和生态，也可以做大客户销售：服务行业头部客户、互联网客户，派工程师<strong>驻场</strong>在客户那里一起办公、做软件调优，还能推进 <strong>IPA（Intel Partner Alliance，Intel 合作伙伴联盟）</strong>的工作，做伙伴联盟和 ISV。</p>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>对比项</th><th>Intel 858P</th><th>AMD EPYC 9654</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>核心数</td><td>64 核</td><td>96 核</td></tr>
+              <tr><td>性能差距</td><td colspan="2">AMD 9654 性能比 Intel 这款强 <strong>50%</strong> 左右</td></tr>
+              <tr><td>市场格局</td><td>中低端仍有优势</td><td>高端市场基本被 AMD 垄断</td></tr>
+              <tr><td>胜负手</td><td colspan="2">Intel 生态构建得更好，中低端靠生态守</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p><strong>摩尔定律逼近极限</strong>：之前每一代性能提升基本在 10% 以上，同时保持功耗不变。但最近三年不一样了——AMD 每一代芯片性能提升能在 20% 以上，<strong>但功耗也一起上去了</strong>，体感就差很多。</p>
+
+        <h3><span class="idx">4.3</span>提升芯片性能的四个方向</h3>
+        <div class="grid g2">
+          <div class="card">
+            <div class="k">方向 01</div>
+            <div class="v">工艺</div>
+            <div class="d">先进制程我们没有优势，受美国制裁影响，这一项影响最大。</div>
+          </div>
+          <div class="card">
+            <div class="k">方向 02</div>
+            <div class="v">微架构</div>
+            <div class="d">我们进行了微架构层面的优化。</div>
+          </div>
+          <div class="card">
+            <div class="k">方向 03</div>
+            <div class="v">散热</div>
+            <div class="d">整机上我们有优势——更先进的散热器、碳纤维导热垫、液冷板。</div>
+          </div>
+          <div class="card">
+            <div class="k">方向 04</div>
+            <div class="v">封装</div>
+            <div class="d">可以增大芯片面积，靠先进封装、靠堆叠、靠“韬定律”。</div>
+          </div>
+        </div>
+
+        <p>封装的三代演进——“三代出精品”：</p>
+        <div class="flow">
+          <span class="step"><strong>920</strong> · 2.5D 封装</span>
+          <span class="arrow">→</span>
+          <span class="step"><strong>950</strong> · 3D 封装</span>
+          <span class="arrow">→</span>
+          <span class="step"><strong>960</strong> · 韬定律 3D 堆叠</span>
+        </div>
+        <ul>
+          <li><strong>920</strong> 是 2.5D 封装，只能在 die 之间做封装，只有走线、没有晶体管；</li>
+          <li><strong>950</strong> 是 3D 封装，下层 die 也有电路了；</li>
+          <li><strong>960</strong> 更是直接用<strong>韬定律</strong>做 3D 堆叠，上下都有晶体管，更接近盒内互联、提高密度。</li>
+        </ul>
+        <p>按夏金 Fellow 的说法：<strong>如果 HW 不被制裁，我们确实是可以吊打 Intel 和 AMD 的。</strong></p>
+
+        <h3><span class="idx">4.4</span>海光的 X86 往事</h3>
+        <p>海光有 X86 指令集，有一段时间迫于亏损压力，和国内企业成立了<strong>成都海光微电子</strong>，负责前端流片。</p>
+        <p>这让中国厂商获得了 X86 架构指令集——本质是通过<strong>合资控股</strong>的方式获得，给的是 <strong>V1 层级</strong>的授权，不算很正统的授权方式。</p>
+
+        <h3><span class="idx">4.5</span>ARM：我们拿到的是 V8 这个级别</h3>
+        <p>HW 是 ARM 架构的主要合作伙伴，<strong>ARM 服务器在国内占比第一就是 HW</strong>。我们获得的是 <strong>V8 级别的授权</strong>，非常彻底、级别很高，能够在 ARM 架构上做深度开发。</p>
+        <p>这带来很大想象空间：如果有一天 ARM 架构同样被制裁，我们其实可以做<strong>鸿蒙版的 ARM</strong>——基于此前在 ARM 架构上积累的开发经验，做一个备选方案。</p>
+
+        <h3><span class="idx">4.6</span>HBM：涨价、锁货，倒逼低精度</h3>
+        <p>HBM 这两年涨价非常凶，<strong>有价无市</strong>，很多渠道价格涨了 10 倍以上，且必须提前锁货。</p>
+        <p>也正因为如此，大家才需要采用<strong>低精度训练</strong>——精度低了，需要的 bit 数就少，HBM 用量就能降下来。</p>
+
+        <h3><span class="idx">4.7</span>良率：die 变小、按良率分规格卖</h3>
+        <p>国产 die 从 800 平方毫米缩小到 400 平方毫米，反而变小了——因为用了全国产化工艺之后<strong>良率变低</strong>。</p>
+        <p>现在一块上有 <strong>36 个 AI 块</strong>，坏一点点整个流片就废掉，但流片又太贵，舍不得扔，所以只能根据工艺和良率把芯片做成<strong>不同规格</strong>：坏一小块的便宜点卖、单独设一个规格。</p>
+        <p>整个行业其实都只能这么做，否则坏一点点就丢掉，成本根本无法接受。</p>
+        <p>另外，我司采用<strong>多层蚀刻</strong>技术，从正反两面进行晶圆的刻蚀，这个过程很容易把晶圆打坏，所以良率低。</p>
+
+        <h3><span class="idx">4.8</span>摩尔定律 vs 韬定律</h3>
+        <div class="grid g2">
+          <div class="card">
+            <div class="k">摩尔定律</div>
+            <div class="v">提高晶体管密度</div>
+            <div class="d">通过提高晶体管密度来提高通信效率。</div>
+          </div>
+          <div class="card">
+            <div class="k">韬定律</div>
+            <div class="v">减少线长</div>
+            <div class="d">通过减少线长来降低通信时延，从而提高通信效率。</div>
+          </div>
+        </div>
+
+        <h3><span class="idx">4.9</span>苹果的供应链管理</h3>
+        <p>苹果的供应链管理是全世界最强的，它可以通过不一样的合同签署方式，<strong>提前锁定一定比例的厂商产能</strong>，从而获得更优价格。</p>
+        <p>反过来也可作为价格信号：<strong>当市场上连苹果都开始涨价的时候，就说明上游供应链的器件确实在涨，其他厂商很难逃过。</strong></p>
+      </section>
+
+      <!-- ============ 五 ============ -->
+      <section id="s5">
+        <div class="sec-head">
+          <div class="sec-no">05</div>
+          <h2>HW 侧技术与产品<span class="en">Technology &amp; Products</span></h2>
+        </div>
+
+        <h3><span class="idx">5.1</span>DevKit：零门槛业务迁移</h3>
+        <p>DevKit 是 HW 自研的，特点是<strong>零门槛做业务迁移</strong>——零上手就能改代码。</p>
+
+        <h3><span class="idx">5.2</span>UB 总线 vs NVLink</h3>
+        <p>两者<strong>带宽基本相同</strong>，差别在架构：</p>
+        <div class="grid g2">
+          <div class="card">
+            <div class="k">NVIDIA</div>
+            <div class="v">NVLink</div>
+            <div class="d">基于电信号，可以做<strong>柜内</strong>组网，但<strong>不能跨柜</strong>。</div>
+          </div>
+          <div class="card">
+            <div class="k">HW</div>
+            <div class="v">UB 总线</div>
+            <div class="d">既可跨柜组网，也可做底层协议，架构非常先进，未来甚至可以做更大规模组网。</div>
+          </div>
+        </div>
+        <ul>
+          <li>能把多个口做<strong>聚合</strong>，把一个大包拆分从多个口出去——比以太网更先进；</li>
+          <li><strong>延迟比以太网低，比友商小 10 倍左右</strong>；</li>
+          <li>还可能支持<strong>跨节点内存共享</strong>，从而抹平不同场景对内存需求的差异。</li>
+        </ul>
+
+        <h3><span class="idx">5.3</span>鲲鹏与昇腾共组网</h3>
+        <p>用集群产品打通集群是一个关键概念。这里要做 <strong>KV Cache 的扩展</strong>，需要<strong>鲲鹏和昇腾统一参与组网</strong>，从而把整个集群整合起来。</p>
+
+        <h3><span class="idx">5.4</span>超节点与 MFU</h3>
+        <div class="stat">
+          <div class="item">
+            <div class="num">20%–30%</div>
+            <div class="lbl">920 的 MFU（Model FLOPs Utilization，算力利用率）</div>
+          </div>
+          <div class="item">
+            <div class="num">&gt; 40%</div>
+            <div class="lbl">950 已超过，证明低时延、高可靠</div>
+          </div>
+        </div>
+        <ul>
+          <li><strong>架构</strong>：内部是 <strong>Scale-up</strong>，互联用 <strong>Scale-out</strong>。</li>
+          <li><strong>内存语义 / 内存统一编址</strong>：这是超节点真正具有的特征。现在市场上很多“超节点”其实是<strong>伪超节点</strong>，根本没有内存统一编址能力，而 HW 有这个能力，同时还有<strong>万卡集群的工程经验</strong>。</li>
+          <li><strong>为什么强调这点</strong>：今年起超节点市场风起云涌，我们经常提这些，就是要吊打友商。</li>
+          <li><strong>偏好训练</strong>：我们现在非常愿意做训练，因为训练门槛高、溢价更高、也更赚钱。</li>
+        </ul>
+
+        <h3><span class="idx">5.5</span>大模型就是并行计算</h3>
+        <p>大模型本质上就是一个<strong>并行计算</strong>问题，是一个“多人多足齐步走”的场景。</p>
+        <p>Transformer 架构基于神经网络逐层的形式，决定了它必然是这种“齐步走”结构。</p>
+        <p>所以会把多台计算<strong>当成同一台来使用</strong>，这就构成了超节点——它其实就是为训练而生的。</p>
+
+        <h3><span class="idx">5.6</span>安可测试（安全可靠测评）</h3>
+        <p>安可测试就是安全可靠测评，国家推进国产信创时会做这样一个测评名单。</p>
+        <p>HW 的鲲鹏通算服务器拿到了 <strong>3 级测评认证</strong>。</p>
+        <p>国内其他厂商的，比如 AL 的倚天、ZTE 的珠峰等服务器，都通过不了安可测试——可能因为它们的配件和供应链自主性不够，不能满足国产信创的需求。</p>
+      </section>
+
+      <!-- ============ 六 ============ -->
+      <section id="s6">
+        <div class="sec-head">
+          <div class="sec-no">06</div>
+          <h2>生态与适配<span class="en">Ecosystem &amp; Adaptation</span></h2>
+        </div>
+
+        <h3><span class="idx">6.1</span>生态为什么是生死线</h3>
+        <p>HW 以前做 CT 产业，是把软硬件打包好直接卖给终端用户就行，不需要想别的。</p>
+        <p>但<strong>IT 行业不一样，很多时候要靠全行业、靠开发者共同完成生态建设，否则根本没办法回本</strong>。</p>
+        <p>现在的做法：与头部 OTT、互联网企业共同开发、做调优适配——性价比更高、生态更完善、产品的易用性也更强。</p>
+        <p><strong>英伟达的先进经验</strong>：NV 有非常多的驻场工程师，在帮客户做调优适配的过程中，顺便收集了大量行业动态；还有 NVIDIA 合作伙伴网络，很多需求是伙伴提出来的，反过来帮助厂商推进。</p>
+        <p><strong>还应该做什么</strong>：让大学老师、学生、研究生、研究员一起参与，让全行业帮我们一起干。之前 CANN 这个生态，很多老师不愿意用，原因很现实——<strong>基于 CANN 没法发论文</strong>，影响力不够；而基于 CUDA 做的东西可以发到国外权威期刊、别人能复现，论文影响力就更高。这个问题现在也没法解决。</p>
+
+        <h3><span class="idx">6.2</span>精度适配：比峰值算力更重要</h3>
+        <p>做 <strong>DeepSeek V3</strong> 适配时，我们没办法直接适配 <strong>FP8</strong> 精度。当时的做法只能用 <strong>INT8 去替换 FP8</strong>，过程非常繁琐；后来的满血版又用 <strong>FP16 去替换 FP8</strong>，才最终把精度适配出来。</p>
+        <div class="flow">
+          <span class="step">FP8 · 无法直接适配</span>
+          <span class="arrow">→</span>
+          <span class="step">INT8 替换 · 过程繁琐</span>
+          <span class="arrow">→</span>
+          <span class="step">FP16 替换 · 满血版跑通</span>
+        </div>
+        <p>结论：<strong>不要光看峰值算力，更要看是否适配</strong>——这一点其实更重要。DeepSeek 现在是非常典型的<strong>混精路线</strong>，预训练的算力需求是下降的。</p>
+
+        <h3><span class="idx">6.3</span>CUDA 的生态地位有多可怕</h3>
+        <p>客户做预训练用 GPU，然后要迁移到昇腾 NPU 上，会要求 <strong>loss 曲线和英伟达完全重合</strong>——从 step 1 开始就要重合，“最后重合、一开始不重合”都不行。</p>
+        <p>甚至会出现这种情况：<strong>英伟达的算子明明写错了，我们把它改对了，客户要求按错的改回来</strong>——因为已经按英伟达的算子做过适配、调优过了。</p>
+        <p>目前已经有 <strong>40 多个模型</strong>在基于昇腾做适配，这个生态一定会越来越繁荣。</p>
+
+        <h3><span class="idx">6.4</span>类 CUDA 与编译器的边界</h3>
+        <p>“类 CUDA”的意思是可以基于 CUDA 的开源部分去做，<strong>适配很快</strong>，做法是基于开源算子做反编译。</p>
+        <p>背景故事：AMD 曾投资过一家小公司专做 CUDA 算子的反编译；后来英伟达从法律层面认定这违法，那家小公司立刻倒闭。</p>
+        <p>HW 的开源边界：CANN 生态里，<strong>毕昇编译器、虚拟指令集是不开源的</strong>。原因很简单——别人就能通过它反推你的芯片设计。除了这两块，其他都是开源的。</p>
+      </section>
+
+      <!-- ============ 七 ============ -->
+      <section id="s7">
+        <div class="sec-head">
+          <div class="sec-no">07</div>
+          <h2>大模型技术要点<span class="en">LLM Fundamentals</span></h2>
+        </div>
+
+        <h3><span class="idx">7.1</span>模型侧</h3>
+        <ul>
+          <li><strong>人脑是典型的稀疏计算器</strong>：人脑本质上是稀疏模型，也基于 <strong>MOE 架构</strong>（专家模型）——做逻辑分析就调用逻辑板块，做艺术鉴赏就调用艺术板块，非常典型。</li>
+          <li><strong>训练与推理的精度路线</strong>：主流在<strong>训练上用混精路线，推理上用低精路线</strong>。</li>
+          <li><strong>Token 不是一成不变的</strong>：它是动态变化的。高频出现的词可能只占很少的 token，它本质上是一种<strong>低维的连续向量</strong>。</li>
+          <li><strong>多模态是智力上限的突破口</strong>：DeepSeek V4 现在已经支持多模态，豆包也是。因为只输入纯文本，智力上限是有限的——人类的感官很丰富，能看视频、听音频、看图，很多东西没法仅靠文本描述。所以需要在其他模态上积累数据去训练模型。</li>
+          <li><strong>RAG = 外挂的数据库</strong>：让模型能做实时信息搜索。</li>
+        </ul>
+
+        <h3><span class="idx">7.2</span>低精路线的现实进展</h3>
+        <p>我们的 A6 <span class="flag">待核</span> 现在也支持 <strong>FP4</strong> 路线，也支持多模态低精路线。国内厂商现在有 <strong>1:3:6</strong> 的，甚至有 <strong>1:4:8</strong> 的，非常激进。明年低精市场上的竞争会非常激烈。</p>
+
+        <h3><span class="idx">7.3</span>HBM 与混精的算术</h3>
+        <p>DeepSeek 采用混精训练，用 FP8 和 FP16 一起做，单芯片算力的比率大概是 <strong>1:2:4</strong>（即 FP32 : FP16 : FP8 的算力比），这样能减少 HBM 使用。</p>
+        <p>AL 平头哥的 PPU 大概是 <strong>1:3:6</strong> 这样一个比率，低精算力会占更多面积。</p>
+      </section>
+
+      <!-- ============ 八 ============ -->
+      <section id="s8">
+        <div class="sec-head">
+          <div class="sec-no">08</div>
+          <h2>人工智能发展史与产业轶事<span class="en">History &amp; Anecdotes</span></h2>
+        </div>
+
+        <h3><span class="idx">8.1</span>三个关键节点</h3>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="yr">1997</div>
+            <div class="tt">深蓝战胜卡斯帕罗夫</div>
+            <div class="dd">这是<strong>机器第一次在人类的智力游戏中战胜人类</strong>。</div>
+          </div>
+          <div class="tl-item">
+            <div class="yr">2006</div>
+            <div class="tt">CUDA 开放 C 语言接口</div>
+            <div class="dd">可以在 NVIDIA 的 GPU 上做科学编程。当时英伟达最早的 GPU 叫 <strong>GPGPU</strong>（General-Purpose GPU，通用计算 GPU）。</div>
+          </div>
+          <div class="tl-item">
+            <div class="yr">2012</div>
+            <div class="tt">AlexNet 获胜</div>
+            <div class="dd">这是非常重要的标志性事件，也是人工智能三要素首次集齐的时点。</div>
+          </div>
+        </div>
+
+        <h3><span class="idx">8.2</span>AlexNet 为什么重要</h3>
+        <p>当时李飞飞团队组织了一场 <strong>ImageNet 大赛</strong>，参赛者有辛顿（Hinton）。AlexNet 之所以能获胜，是因为它在<strong>数据集、深度神经网络、英伟达芯片</strong>三个方向同时取得突破：</p>
+        <div class="grid g3">
+          <div class="card">
+            <div class="k">要素一 · 数据</div>
+            <div class="v">数据集</div>
+            <div class="d">解决了数据问题。</div>
+          </div>
+          <div class="card">
+            <div class="k">要素二 · 算法</div>
+            <div class="v">深度神经网络</div>
+            <div class="d">解决了算法问题。</div>
+          </div>
+          <div class="card">
+            <div class="k">要素三 · 算力</div>
+            <div class="v">GTX 580</div>
+            <div class="d">英伟达芯片解决了算力问题。</div>
+          </div>
+        </div>
+        <p>由此，它成为人类史上首次集齐<strong>人工智能三要素（算力、算法、数据）</strong>的项目，也让世界第一次认识到：人工智能即将腾飞。</p>
+
+        <h3><span class="idx">8.3</span>2012 年的「太浩湖拍卖」</h3>
+        <p>同年还有一件重要的事：太浩湖拍卖。</p>
+        <p>李彦宏看到了人工智能的前景，开出 <strong>200 万美元</strong>天价，想邀请辛顿加入百度。但辛顿很有商业头脑——他组织了一场拍卖，邀请多家互联网公司出价，公开拍卖 AlexNet 的三位科学家，价高者得。当时百度和谷歌同时出价，出到了 <strong>4500 万美元</strong>（三人一人 1500 万美元）。</p>
+        <p>此时辛顿说他身体不好、不想经常坐跨国飞机，所以最后选择去了谷歌。李彦宏对此非常不甘，觉得自己花了这么多精力还是没挖到人，<strong>由此成立了百度研究院</strong>，在硅谷也设了分院，并把谷歌的陆奇挖了过来。</p>
+
+        <p>之后很多声名显赫的公司创始人 / 高管都出自百度：</p>
+        <div class="people">
+          <div class="person">
+            <div class="nm">余凯<span>地平线</span></div>
+            <div class="co">创始人兼 CEO</div>
+            <div class="bio">原百度深度学习研究院（IDL）常务副院长、百度研究院执行院长，2015 年离职创办地平线。</div>
+          </div>
+          <div class="person">
+            <div class="nm">闫俊杰<span>MiniMax</span></div>
+            <div class="co">创始人</div>
+            <div class="bio">清华博士后，2021 年在商汤从实习生做到集团副总裁，2014 年在百度研究院实习过。</div>
+          </div>
+          <div class="person">
+            <div class="nm">韩旭<span>文远知行</span></div>
+            <div class="co">创始人兼 CEO</div>
+            <div class="bio">原百度自动驾驶首席科学家。</div>
+          </div>
+          <div class="person">
+            <div class="nm">楼天城 · 彭军<span>小马智行</span></div>
+            <div class="co">创始人</div>
+            <div class="bio">均出自百度自动驾驶。</div>
+          </div>
+          <div class="person">
+            <div class="nm">林元庆<span>Aibee</span></div>
+            <div class="co">创始人</div>
+            <div class="bio">原百度研究院院长。</div>
+          </div>
+          <div class="person">
+            <div class="nm">戴文渊<span>第四范式</span></div>
+            <div class="co">创始人</div>
+            <div class="bio">出自百度凤巢。</div>
+          </div>
+          <div class="person">
+            <div class="nm">Dario Amodei<span>Anthropic</span></div>
+            <div class="co">创始人（Claude）</div>
+            <div class="bio">2014 年 11 月至 2015 年 10 月在百度任研究科学家，参与 Deep Speech 2 语音识别项目。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 第二部分 篇头 ================= -->
+      <div class="part" id="part2">
+        <div class="part-no">Part 02</div>
+        <h2>培训知识点全盘梳理</h2>
+        <p>第一部分是观点与谈资，这一部分是可直接背诵的口径与数据。按 AI 基础、大模型、昇腾、鲲鹏、华为云五个模块重排。</p>
+        <div class="meta" style="margin-top:22px;">
+          <span class="chip"><b>5</b> 大模块</span>
+          <span class="chip">与 Part 01 互补</span>
+        </div>
+      </div>
+
+      <!-- ============ 模块一 ============ -->
+      <section id="m1">
+        <div class="sec-head">
+          <div class="sec-no">Ⅰ</div>
+          <h2>人工智能基础<span class="en">AI Fundamentals</span></h2>
+        </div>
+
+        <h3><span class="idx">1.1</span>全连接神经网络的主要构成</h3>
+        <p><strong>输入层 → 隐藏层 → 输出层</strong>（三层结构）。</p>
+
+        <h3><span class="idx">1.2</span>神经网络的计算过程（四步）</h3>
+        <div class="flow">
+          <span class="step">前向计算</span><span class="arrow">→</span>
+          <span class="step">计算损失</span><span class="arrow">→</span>
+          <span class="step">反向传播</span><span class="arrow">→</span>
+          <span class="step">梯度下降</span>
+        </div>
+
+        <h3><span class="idx">1.3</span>前向计算中各要素的含义</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>要素</th><th>含义</th></tr></thead>
+            <tbody>
+              <tr><td><strong>权重值</strong></td><td>表示人工神经元之间连接的强弱</td></tr>
+              <tr><td><strong>偏置值</strong></td><td>模拟信号传递的阈值，代表神经元是否容易被激活</td></tr>
+              <tr><td><strong>激活函数</strong></td><td>模拟神经细胞信息传递的激活与抑制功能，且引入<strong>非线性因素</strong>，使神经网络可以任意逼近任何非线性函数</td></tr>
+              <tr><td><strong>损失函数</strong></td><td>表示模型输出与真实值的差距大小</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3><span class="idx">1.4</span>反向传播调参中的三个概念</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>概念</th><th>含义</th></tr></thead>
+            <tbody>
+              <tr><td><strong>梯度下降算法</strong></td><td>反向计算并调整参数值时主要使用的方法</td></tr>
+              <tr><td><strong>梯度</strong></td><td>函数在当前点处<strong>增长最快的方向和速率</strong></td></tr>
+              <tr><td><strong>学习率</strong></td><td>梯度变化的<strong>步长</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3><span class="idx">1.5</span>机器学习经典流程</h3>
+        <div class="flow">
+          <span class="step">数据准备</span><span class="arrow">→</span>
+          <span class="step">模型训练</span><span class="arrow">→</span>
+          <span class="step">推理部署</span>
+        </div>
+
+        <h3><span class="idx">1.6</span>数据集的三类划分</h3>
+        <p><strong>训练集、验证集、测试集</strong>。</p>
+
+        <h3><span class="idx">1.7</span>LLM 模型训练的经典阶段</h3>
+        <ul>
+          <li><strong>预训练</strong>
+            <ul>
+              <li>初始预训练</li>
+              <li>增量预训练</li>
+            </ul>
+          </li>
+          <li><strong>后训练</strong>
+            <ul>
+              <li>监督微调（SFT）</li>
+              <li>模型对齐
+                <ul>
+                  <li>奖励模型训练</li>
+                  <li>强化学习</li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+
+        <h3><span class="idx">1.8</span>模型泛化性的三种情况</h3>
+        <p><strong>拟合、欠拟合、过拟合</strong>。</p>
+
+        <h3><span class="idx">1.9</span>模型压缩的三种方式</h3>
+        <p><strong>模型蒸馏、模型剪枝、模型量化</strong>。</p>
+
+        <h3><span class="idx">1.10</span>训练与推理的性能指标</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>场景</th><th>主要性能指标</th></tr></thead>
+            <tbody>
+              <tr><td><strong>训练</strong></td><td>token 吞吐率、MFU</td></tr>
+              <tr><td><strong>推理</strong></td><td>TTFT、TPOT、TPS、QPS</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3><span class="idx">1.11</span>参数 vs 超参数</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>类型</th><th>定义</th></tr></thead>
+            <tbody>
+              <tr><td><strong>参数</strong></td><td>模型训练中<strong>自动调整</strong>的值</td></tr>
+              <tr><td><strong>超参数</strong></td><td>训练前<strong>人工设定</strong>的配置（学习率、批次大小、迭代次数等）</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3><span class="idx">1.12</span>AI 三要素与三大流派</h3>
+        <div class="grid g2">
+          <div class="card">
+            <div class="k">三要素</div>
+            <div class="v">数据 + 算法 + 算力</div>
+            <div class="d">AlexNet 是首次集齐三要素的标志性项目。</div>
+          </div>
+          <div class="card">
+            <div class="k">三大流派</div>
+            <div class="v">符号主义 / 连接主义 / 行为主义</div>
+            <div class="d">对应逻辑推理、神经网络、感知—行动三条技术路线。</div>
+          </div>
+        </div>
+
+        <h3><span class="idx">1.13</span>人工智能的两个起点</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>起点</th><th>事件</th></tr></thead>
+            <tbody>
+              <tr><td><strong>学科起点</strong></td><td>1956 年<strong>达特茅斯会议</strong></td></tr>
+              <tr><td><strong>思想起点</strong></td><td>1950 年<strong>图灵测试</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3><span class="idx">1.14</span>机器学习的三大范式与两个环节</h3>
+        <p><strong>三大范式</strong>：监督学习、无监督学习、强化学习。</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>环节</th><th>定义</th><th>本质</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>AI 训练</strong></td>
+                <td>AI 算法从数据中学习规律和模式，优化参数得到具有一定泛化能力的模型，以适应特定任务</td>
+                <td>获得智能的过程；<strong>参数不断调整</strong></td>
+              </tr>
+              <tr>
+                <td><strong>AI 推理</strong></td>
+                <td>使用训练好的模型执行一次特定任务的过程</td>
+                <td>应用智能的过程；<strong>参数固定不变</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ 模块二 ============ -->
+      <section id="m2">
+        <div class="sec-head">
+          <div class="sec-no">Ⅱ</div>
+          <h2>大模型基础<span class="en">LLM Fundamentals</span></h2>
+        </div>
+
+        <h3><span class="idx">2.1</span>大语言模型的任务</h3>
+        <p><strong>文本理解 + 下文续写</strong>。</p>
+
+        <h3><span class="idx">2.2</span>Transformer 的基本结构</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>结构</th><th>作用</th></tr></thead>
+            <tbody>
+              <tr><td><strong>编码器</strong></td><td>用于上下文语义理解与分析</td></tr>
+              <tr><td><strong>解码器</strong></td><td>用于文本续写 / 生成 / 转换</td></tr>
+              <tr><td><strong>输入模块</strong></td><td>基本词义编码（词 → 向量）+ 位置编码（词汇在上下文序列中的位置信息）</td></tr>
+              <tr><td><strong>多头注意力</strong></td><td>进行上下文关联语义理解</td></tr>
+              <tr><td><strong>前馈层</strong></td><td>通用知识存储 + 深度信息加工</td></tr>
+              <tr><td><strong>归一化 &amp; 残差连接</strong></td><td>缓解梯度消失、爆炸，稳定训练</td></tr>
+              <tr><td><strong>后处理 + 解码策略</strong></td><td>Logits 获取 + 概率采样</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3><span class="idx">2.3</span>词嵌入（Word Embedding）</h3>
+        <p>将词表中<strong>离散的词汇或短语</strong>映射为<strong>包含词汇语义及相关复杂特征信息的固定长度向量</strong>的技术。</p>
+
+        <h3><span class="idx">2.4</span>MoE（混合专家架构）</h3>
+        <ul>
+          <li><strong>定义</strong>：通过<strong>门控网络</strong>动态选择并加权聚合多个专家输出的模型设计范式。</li>
+          <li><strong>别称</strong>：MoE 模型也被叫做<strong>稀疏模型</strong>。</li>
+          <li><strong>收益与边界</strong>：<strong>减少计算量</strong>，但<strong>无法减少静态显存占用</strong>。</li>
+        </ul>
+
+        <h3><span class="idx">2.5</span>解码策略与温度参数</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>策略</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><strong>贪心搜索</strong>（Greedy Search）</td><td>每步取概率最高的 token</td></tr>
+              <tr><td><strong>集束搜索</strong>（Beam Search）</td><td>保留若干候选路径并行推进</td></tr>
+              <tr><td><strong>采样策略</strong>（Sampling）</td><td>按概率分布随机采样，可控多样性</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Temperature（温度参数）</strong>：一种<strong>概率分布调节机制</strong>，常配合采样策略一起使用。</p>
+
+        <h3><span class="idx">2.6</span>Token</h3>
+        <p><strong>AI 能处理的最小语义单元。</strong></p>
+
+        <h3><span class="idx">2.7</span>多模态大模型</h3>
+        <p><strong>定义</strong>：能够<strong>同时处理不同模态</strong>的模型。</p>
+        <p><strong>多模态理解大模型通常需要具备的能力</strong>：</p>
+        <div class="grid g3">
+          <div class="card"><div class="k">能力 01</div><div class="v">基础感知</div></div>
+          <div class="card"><div class="k">能力 02</div><div class="v">细粒度多模态理解</div></div>
+          <div class="card"><div class="k">能力 03</div><div class="v">复杂多模态推理</div></div>
+        </div>
+        <p><strong>多模态模型的 5 大关键组件</strong>：模态编码器、输入投影器、LLM 骨干、输出投影器、模态生成器。</p>
+        <p><strong>如何处理不同的模态信息——Token 对齐语义空间</strong>：无论是文字、图片还是声音，都会被转化为<strong>高维空间中的数学向量</strong>，从而在语义层面实现<strong>跨模态对齐</strong>。</p>
+        <p><strong>三个关键组件补充</strong>：</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>组件</th><th>作用</th></tr></thead>
+            <tbody>
+              <tr><td><strong>CLIP</strong></td><td>通过<strong>对比学习</strong>方式学习图文匹配关系，将图像、文本映射至<strong>共享语义空间</strong></td></tr>
+              <tr><td><strong>图像编码器 ViT</strong></td><td>主干结构为 <strong>Transformer</strong>，用于理解图像语义信息</td></tr>
+              <tr><td><strong>变分编码器 VAE</strong></td><td>将图片压缩至<strong>潜空间</strong>，加速扩散模型的计算过程</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ 模块三 ============ -->
+      <section id="m3">
+        <div class="sec-head">
+          <div class="sec-no">Ⅲ</div>
+          <h2>昇腾全栈方案<span class="en">Ascend Full Stack</span></h2>
+        </div>
+
+        <h3><span class="idx">3.1</span>AI 计算的特点</h3>
+        <ul>
+          <li><strong>从计算量角度看</strong>：AI 计算 <strong>90% 以上都是矩阵乘</strong>。</li>
+          <li><strong>从算子类型角度看</strong>：AI 计算 <strong>99% 都是 Vector 计算</strong>。</li>
+          <li><strong>适合用 AI 处理器完成的计算任务</strong>：逻辑简单、计算密集、高并发。</li>
+          <li><strong>晶体管投向</strong>：AI 处理器内部通常有 <strong>70% 以上晶体管</strong>用于构建计算单元。</li>
+          <li><strong>衡量 AI 芯片的三个核心要素</strong>：<strong>算力、内存、带宽</strong>。</li>
+        </ul>
+        <div class="note">
+          <span class="ico">!</span>
+          <span>口径提示：第一条按<strong>计算量（FLOPs）</strong>口径，第二条按<strong>算子类型 / 数量</strong>口径。讲课时要分开说，否则容易被追问“到底 90% 还是 99%”。</span>
+        </div>
+
+        <h3><span class="idx">3.2</span>昇腾芯片架构设计</h3>
+        <p><strong>设计特点</strong>：高集成 <strong>SoC</strong> 设计，<strong>多 Die 合封</strong>。</p>
+        <p><strong>包含的三个模块</strong>：AI 子系统、存储子系统、IO 子系统。</p>
+        <p><strong>支持的 3 种计算类型</strong>：矩阵计算、向量计算、标量计算。</p>
+        <p><strong>与 NV GPU 的对照</strong>：NV GPU 芯片采用 <strong>SIMT 架构</strong>，<strong>CUDA Core</strong> 负责 Scalar + Vector 计算，<strong>Tensor Core</strong> 负责矩阵计算。</p>
+
+        <h3><span class="idx">3.3</span>昇腾 950 关键规格</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>项</th><th>规格</th></tr></thead>
+            <tbody>
+              <tr><td><strong>AI Die 间互联</strong></td><td>使用 <strong>SIO 总线</strong>互联</td></tr>
+              <tr><td><strong>芯片间通信</strong></td><td>使用 <strong>UB 协议</strong></td></tr>
+              <tr><td><strong>计算架构</strong></td><td><strong>SIMT + SIMD</strong> 架构，新增对 <strong>FP8 / FP4</strong> 等低精度数据格式的支持</td></tr>
+              <tr><td><strong>向量算力</strong></td><td>显著增大，<strong>向量 : 矩阵算力之比达到 1 : 8</strong></td></tr>
+              <tr><td><strong>对外互联</strong></td><td>内置 <strong>UB Die</strong>，芯片对外互联<strong>双向总带宽提升到 2TB/s</strong></td></tr>
+              <tr><td><strong>AI Core 数量</strong></td><td>内部最多 <strong>36 个第三代 Davinci 架构 AI Core</strong></td></tr>
+              <tr><td><strong>单核结构</strong></td><td>每个 AI Core 内部有 <strong>1 个 Cube Core + 2 个 Vector Core</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">
+          <span class="ico">↗</span>
+          <span>与 Part 01 呼应：4.7 节所说“一块上有 <strong>36 个 AI 块</strong>”，即对应这里的 36 个 AI Core，两处可互相印证。</span>
+        </div>
+
+        <h3><span class="idx">3.4</span>异构计算架构 CANN</h3>
+        <p><strong>关键部件（9 项）</strong>：算子库、通信库、领域加速库、GE 图引擎、编程语言、毕昇编译器、虚拟指令集、运行时、驱动。</p>
+        <p><strong>算子开发体系的设计原则</strong>：需要面向<strong>不同的对象</strong>，兼顾<strong>开发效率和极致性能</strong>。</p>
+        <p><strong>CANN 支持的算子开发方式（6 种）</strong>：CCE、AscendC、Catlass、Triton、TileLang、PyPTO。</p>
+        <div class="grid g2">
+          <div class="card">
+            <div class="k">开发方式</div>
+            <div class="v">Triton</div>
+            <div class="d">属于 <strong>tile 编程语言</strong>，在开发效率和算子性能上取得较好均衡。</div>
+          </div>
+          <div class="card">
+            <div class="k">开发方式</div>
+            <div class="v">Catlass</div>
+            <div class="d">昇腾<strong>开源</strong>的、支持用户<strong>敏捷开发</strong>昇腾亲和<strong>高性能算子</strong>的方案。</div>
+          </div>
+        </div>
+
+        <h3><span class="idx">3.5</span>AI 框架与加速库</h3>
+        <p><strong>AI 框架的定位</strong>：赋能用户开发能力，高效调度硬件算力，是<strong>AI 生态的锚点</strong>。</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>框架 / 组件</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><strong>PyTorch</strong></td><td>当前使用最广泛、生态易用性最好的 AI 框架；昇腾提供 <strong>PyTorch-Adapter</strong> 以<strong>插件方式</strong>接入</td></tr>
+              <tr><td><strong>MindSpore</strong></td><td>华为自研 AI 框架，编程语言是 <strong>Python</strong>；支持 AI 模型全流程（开发、训练、微调、部署）</td></tr>
+              <tr><td><strong>MindSpeed</strong></td><td>华为自研<strong>大模型训练加速库</strong></td></tr>
+              <tr><td><strong>MindIE</strong></td><td>华为自研<strong>大模型推理引擎</strong></td></tr>
+              <tr><td><strong>SGLang</strong></td><td>社区<strong>原生支持</strong>昇腾</td></tr>
+              <tr><td><strong>vLLM</strong></td><td>通过<strong>插件</strong>支持昇腾</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>昇腾支持的开源第三方加速库</strong>：FSDP2、Megatron、DeepSpeed。</p>
+        <p><strong>昇腾生态的核心战略</strong>：坚持<strong>硬件开放，软件开源，使能伙伴，发展人才</strong>。</p>
+
+        <h3><span class="idx">3.6</span>超节点（SuperPoD）</h3>
+        <p><strong>AI 多样性业务负载对 AI 基础设施提出的 3 个核心要求</strong>：</p>
+        <div class="grid g3">
+          <div class="card"><div class="k">要求 01</div><div class="v">高 MFU</div><div class="d">大算力之下仍要跑出高利用率</div></div>
+          <div class="card"><div class="k">要求 02</div><div class="v">低时延</div><div class="d">大并发场景下的响应速度</div></div>
+          <div class="card"><div class="k">要求 03</div><div class="v">高可靠</div><div class="d">大规模集群的稳定运行</div></div>
+        </div>
+        <p><strong>超节点的 3 个关键特点</strong>：超大带宽、超低时延、内存统一编址。</p>
+        <p><strong>突破机框之间“通信墙”的首要需求</strong>：<strong>TB 级的高带宽</strong>。</p>
+        <p><strong>灵衢（UnifiedBus）</strong>：面向超节点的统一互联协议，特点为——协议归一、全量池化、大规模组网、总线级互联、高可用性。</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>代际</th><th>超节点内部组网架构</th></tr></thead>
+            <tbody>
+              <tr><td><strong>昇腾 A3</strong></td><td>典型的 <strong>CLOS</strong> 架构</td></tr>
+              <tr><td><strong>昇腾 950</strong></td><td><strong>Fullmesh + CLOS</strong> 架构，更加灵活高效</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">
+          <span class="ico">!</span>
+          <span>名称提示：原始笔记中同时出现“灵衡（UnifiedBus）”与“灵衢总线设备”两种写法，本文统一按 <strong>灵衢（UnifiedBus，UB）</strong> 记。</span>
+        </div>
+
+        <h3><span class="idx">3.7</span>950 代际的三种硬件形态与产品规格</h3>
+        <p><strong>三种形态</strong>：<strong>标卡、服务器、超节点</strong>。</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>产品</th><th>关键规格</th></tr></thead>
+            <tbody>
+              <tr><td><strong>昇腾 A3 384 超节点</strong></td><td>包含 <strong>12 个计算柜 + 4 个总线柜</strong>，支持 <strong>384 张 NPU 卡无收敛高速互联</strong></td></tr>
+              <tr><td><strong>Atlas 950 SuperPoD 超节点</strong></td><td><strong>液冷散热</strong>；<strong>16 个计算柜 + 4 个总线柜</strong>；共 <strong>256 块鲲鹏 950 CPU + 1024 块昇腾 950DT NPU</strong></td></tr>
+              <tr><td><strong>Atlas 850E 超节点服务器</strong></td><td><strong>风冷散热</strong>；内含 <strong>8 块昇腾 950DT</strong>；支持 <strong>32–768 张</strong>昇腾卡通过灵衢设备互联，满足中心训推性能持续增长需求</td></tr>
+              <tr><td><strong>Atlas 650E 服务器</strong></td><td>支持<strong>背靠背直连</strong>，主打<strong>一体机</strong>场景，部署维护简单、业务开箱即用；支持<strong>单机 8 卡、双机 16 卡</strong>的灵活部署</td></tr>
+              <tr><td><strong>Atlas 350 标卡</strong></td><td>主要应用于<strong>互联网推荐</strong>业务场景；支持服务器内 <strong>2 卡、4 卡</strong>通过灵衢总线互联</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ 模块四 ============ -->
+      <section id="m4">
+        <div class="sec-head">
+          <div class="sec-no">Ⅳ</div>
+          <h2>鲲鹏全栈方案<span class="en">Kunpeng Full Stack</span></h2>
+        </div>
+
+        <h3><span class="idx">4.1</span>架构路线与产品优势</h3>
+        <p><strong>架构路线</strong>：鲲鹏是<strong>自研核</strong>，不是 ARM 架构的公版核。</p>
+        <p><strong>鲲鹏 920 新型号面向友商的主要优势</strong>：<strong>单核强、省内存、低功耗、生态优</strong>。</p>
+
+        <h3><span class="idx">4.2</span>组网规格（填空高频）</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>场景</th><th>方式</th><th>最大节点数</th></tr></thead>
+            <tbody>
+              <tr><td><strong>单柜内部</strong></td><td>直连电缆组网</td><td><strong>8 个节点</strong></td></tr>
+              <tr><td><strong>跨柜</strong></td><td>需要使用<strong>灵衢总线设备</strong></td><td>—</td></tr>
+              <tr><td><strong>跨柜光纤组网</strong></td><td>光纤组网</td><td><strong>4K 个节点</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3><span class="idx">4.3</span>部件产品销售</h3>
+        <p><strong>RAID 卡、SATA / NVMe SSD、网卡、DPU 卡</strong>。</p>
+
+        <h3><span class="idx">4.4</span>软件开源开放</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>层次</th><th>内容</th></tr></thead>
+            <tbody>
+              <tr><td><strong>基础软件</strong></td><td>openEuler / openFuyao / openGauss</td></tr>
+              <tr><td><strong>应用使能</strong></td><td>DevKit / 编译器 / BoostKit</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3><span class="idx">4.5</span>华为计算十六字方针</h3>
+        <p><strong>硬件开放、软件开源、使能伙伴、发展人才</strong>。</p>
+
+        <h3><span class="idx">4.6</span>openEuler 与 openGauss 的服务方式（3 种）</h3>
+        <div class="flow">
+          <span class="step">商业发行版</span>
+          <span class="step">企业自用版</span>
+          <span class="step">伙伴基于开源版本提供服务</span>
+        </div>
+
+        <h3><span class="idx">4.7</span>鲲鹏原生开发能使伙伴获得的两方面收益</h3>
+        <p><strong>开发效率、应用性能</strong>。</p>
+      </section>
+
+      <!-- ============ 模块五 ============ -->
+      <section id="m5">
+        <div class="sec-head">
+          <div class="sec-no">Ⅴ</div>
+          <h2>华为云智能计算解决方案<span class="en">HUAWEI CLOUD AI Infra</span></h2>
+        </div>
+
+        <h3><span class="idx">5.1</span>云计算对 AI 的两个关键作用</h3>
+        <p><strong>孵化器和放大器</strong>。</p>
+
+        <h3><span class="idx">5.2</span>Agent 时代的本质</h3>
+        <ul>
+          <li>AI 从<strong>“生成答案”</strong>走向<strong>“执行任务”</strong>。</li>
+          <li>云的竞争从<strong>算力供给</strong>延伸至<strong>支撑智能持续运行的全栈系统能力</strong>。</li>
+        </ul>
+
+        <h3><span class="idx">5.3</span>友商策略对照</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>厂商</th><th>平台 / 策略</th></tr></thead>
+            <tbody>
+              <tr><td><strong>ZJ —— MaaS 平台</strong></td><td><strong>火山方舟</strong></td></tr>
+              <tr><td><strong>ZJ —— Agent 平台</strong></td><td><strong>Coze、HiAgent</strong></td></tr>
+              <tr><td><strong>ZJ —— 整体策略</strong></td><td><strong>“强”应用</strong>，应用驱动的策略</td></tr>
+              <tr><td><strong>AL —— 一站式 AI 开发平台</strong></td><td><strong>PAI</strong></td></tr>
+              <tr><td><strong>AL —— MaaS 平台</strong></td><td><strong>百炼</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3><span class="idx">5.4</span>哪类客户会倾向使用云算力</h3>
+        <ol>
+          <li>追求<strong>业务敏捷和快速弹性</strong></li>
+          <li>希望<strong>轻资产运营</strong></li>
+          <li>希望<strong>聚焦业务，而不是 AI 基础设施运维</strong></li>
+        </ol>
+
+        <h3><span class="idx">5.5</span>华为云满足多样化算力需求的两种产品形态</h3>
+        <p><strong>公有云、混合云</strong>。</p>
+
+        <h3><span class="idx">5.6</span>华为云 AI Infra 的三层架构</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>层次</th><th>对应产品</th></tr></thead>
+            <tbody>
+              <tr><td><strong>资源管理层</strong></td><td><strong>AICS</strong></td></tr>
+              <tr><td><strong>任务调度层</strong></td><td><strong>CCE</strong></td></tr>
+              <tr><td><strong>模型平台层</strong></td><td><strong>ModelArts</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>AICS 提供的两种集群形态</strong>：</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>形态</th><th>组网特征</th><th>主推市场</th></tr></thead>
+            <tbody>
+              <tr><td><strong>A5 超节点集群</strong></td><td>多柜间超节点互联</td><td><strong>国内</strong>主推</td></tr>
+              <tr><td><strong>A5 Server 集群</strong></td><td>单机内 UB 互联</td><td><strong>海外</strong>主推</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3><span class="idx">5.7</span>ModelArts 的四大场景</h3>
+        <p><strong>数据工程、模型训练、模型推理、强化学习</strong>。</p>
+
+        <h3><span class="idx">5.8</span>华为云 MaaS 模型生态</h3>
+        <p>已上线<strong>主流开源模型系列</strong>：DeepSeek 系列、Kimi 系列、GLM 系列等。</p>
+
+        <h3><span class="idx">5.9</span>华为云 Agent 使能层的核心产品</h3>
+        <div class="grid g3">
+          <div class="card">
+            <div class="k">产品 01</div>
+            <div class="v">AgentArts</div>
+            <div class="d">企业级智能体开发平台</div>
+          </div>
+          <div class="card">
+            <div class="k">产品 02</div>
+            <div class="v">OfficeAce</div>
+            <div class="d">办公智能体</div>
+          </div>
+          <div class="card">
+            <div class="k">产品 03</div>
+            <div class="v">CodeArts</div>
+            <div class="d">代码智能体</div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div class="f-title">About this document</div>
+
+
+        <p>本文分两部分：<strong>Part 01 心得梳理</strong>来自内部培训的口头梳理，用于知识库沉淀与客户交流素材准备；<strong>Part 02 知识点全盘梳理</strong>来自课堂笔记，按五个模块重排。文中出现的客户名称、组织与业务线均做代号处理；带 <span class="flag">待核</span> 标记的专有名词以官方讲义为准。</p>
+        <p style="margin-top:14px;color:#4e5867;">1211 算力基础训 · 心得梳理 + 知识点全盘梳理 &nbsp;|&nbsp; 2026.12.14</p>
+      </footer>
+
+    </div>
+  </main>
+</div>
+
+<button id="top" title="回到顶部">↑</button>
+
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  var progress = document.getElementById('progress');
+  var topBtn = document.getElementById('top');
+
+  function onScroll(){
+    var st = window.pageYOffset || document.documentElement.scrollTop;
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (h > 0 ? (st / h * 100) : 0) + '%';
+    topBtn.classList.toggle('on', st > 600);
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  topBtn.addEventListener('click', function(){
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  if ('IntersectionObserver' in window){
+    var visible = {};
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        visible[e.target.id] = e.isIntersecting ? e.intersectionRatio : 0;
+      });
+      var bestId = null, bestRatio = 0;
+      sections.forEach(function(s){
+        if (!s) return;
+        var r = visible[s.id] || 0;
+        if (r > bestRatio){ bestRatio = r; bestId = s.id; }
+      });
+      if (bestId){
+        links.forEach(function(a){
+          a.classList.toggle('active', a.getAttribute('href') === '#' + bestId);
+        });
+      }
+    }, {rootMargin:'-12% 0px -55% 0px', threshold:[0, .12, .35, .6, 1]});
+    sections.forEach(function(s){ if (s) io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
