@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d12">
+<meta name="format-detection" content="telephone=no">
 <title>1211 算力基础训心得梳理</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧭</text></svg>">
 <style>
   :root{
     --bg:#0a0d12;
@@ -388,34 +389,93 @@
   }
   .qa-block-title::after{content:"";flex:1;height:1px;background:var(--line-soft);}
 
+  /* ================= 自适应：平板 / 手机 ================= */
   @media (max-width:1000px){
-    .layout{grid-template-columns:1fr;}
+    .layout{grid-template-columns:minmax(0,1fr);}
+    main{min-width:0;padding-bottom:88px;}
+    .wrap{min-width:0;}
     aside{
-      position:sticky;top:0;height:auto;width:100%;
+      position:sticky;top:0;width:100%;height:auto;
       border-right:none;border-bottom:1px solid var(--line);
-      background:rgba(10,13,18,.94);backdrop-filter:blur(12px);
-      padding:14px 16px;z-index:100;overflow:visible;
+      background:rgba(10,13,18,.95);
+      -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+      padding:10px 14px 7px;z-index:100;overflow:visible;
     }
     aside .brand,.aside-search{display:none;}
-    .brand-name{margin-bottom:10px;padding-bottom:10px;font-size:13px;border-bottom:none;}
-    nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;}
-    nav::-webkit-scrollbar{height:0;}
-    nav a{
-      white-space:nowrap;border-left:none;border-bottom:2px solid transparent;
-      border-radius:5px 5px 0 0;padding:6px 10px;font-size:12.5px;
+    .brand-name{
+      font-size:12px;line-height:1.3;color:var(--text-2);letter-spacing:.02em;
+      margin:0 0 8px;padding:0;border:none;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     }
-    nav a.active{border-bottom-color:var(--amber);background:transparent;}
+    .brand-name br{display:none;}
+    nav{
+      display:flex;gap:6px;overflow-x:auto;padding:0 0 3px;
+      scrollbar-width:none;
+      -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 24px),transparent 100%);
+              mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 24px),transparent 100%);
+    }
+    nav::-webkit-scrollbar{display:none;height:0;}
+    nav a{
+      flex:none;white-space:nowrap;border:1px solid transparent;
+      border-left:none;border-bottom:none;border-radius:999px;
+      padding:9px 13px;font-size:12.5px;line-height:1.45;
+      background:rgba(255,255,255,.028);color:var(--text-2);
+    }
+    nav a.active{
+      border-color:rgba(232,167,101,.4);
+      background:rgba(232,167,101,.1);color:#f0c895;
+    }
     nav a .n{display:none;}
     nav .sub,nav .group,nav .nav-group{display:none;}
-    header.hero{padding:46px 0 32px;}
+    header.hero{padding:36px 0 28px;margin-bottom:30px;}
     .g3,.g2,.people{grid-template-columns:1fr;}
-    main{padding-bottom:80px;}
+    section{scroll-margin-top:92px;}
   }
-  @media (max-width:560px){
-    body{font-size:15.5px;}
-    .sec-no{width:36px;height:36px;font-size:13px;}
-    .stat .num{font-size:22px;}
-    blockquote{padding:18px 18px 18px 22px;}
+
+  @media (max-width:700px){
+    body{font-size:16px;line-height:1.88;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+    p,li,td,th,blockquote{overflow-wrap:break-word;}
+    main{padding:0 18px 96px;}
+    .wrap{max-width:none;}
+    header.hero{padding:24px 0 20px;margin-bottom:24px;}
+    h1{font-size:27px;line-height:1.32;}
+    .lede{font-size:15px;line-height:1.86;margin-bottom:16px;}
+    .chip{font-size:11.5px;padding:5px 10px;}
+    .part{padding:26px 0 20px;}
+    .part h2{font-size:23px;}
+    section{padding-top:16px;margin-bottom:34px;scroll-margin-top:82px;}
+    .sec-head{gap:11px;padding-bottom:10px;margin-bottom:16px;}
+    .sec-head h2{font-size:20px;line-height:1.45;}
+    .sec-head .en{font-size:10.5px;letter-spacing:.13em;}
+    h3{font-size:16.5px;margin:28px 0 11px;padding-left:11px;}
+    blockquote{font-size:15px;line-height:1.86;padding:15px 15px 15px 21px;margin:16px 0;}
+    blockquote::before{font-size:30px;left:6px;top:0;}
+    .grid{gap:10px;margin:13px 0 15px;}
+    .card{padding:12px 13px;}
+    .note{font-size:13px;line-height:1.72;padding:10px 12px;margin:13px 0;}
+    .tbl-wrap{margin:15px 0 17px;-webkit-overflow-scrolling:touch;}
+    table{font-size:13px;table-layout:fixed;width:100%;}
+    tr>*:first-child{width:31%;}
+    th,td{padding:9px 10px;}
+    th{font-size:11.5px;}
+    ul,ol{padding-left:18px;}
+    .timeline{padding-left:16px;}
+    .tl-item{padding-left:14px;}
+    footer{padding-top:26px;}
+    h1,h2,h3,blockquote p{text-wrap:balance;}
+    #top{
+      right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));
+      width:38px;height:38px;font-size:14px;
+    }
+  }
+
+  @media (max-width:400px){
+    h1{font-size:25px;}
+    main{padding:0 15px 92px;}
+    .sec-head h2{font-size:18.5px;}
+    h3{font-size:16px;}
+    th,td{padding:8px 9px;}
+    .card{padding:11px 12px;}
   }
 </style>
 </head>
@@ -625,7 +685,7 @@
               <tr><td>核心数</td><td>64 核</td><td>96 核</td></tr>
               <tr><td>性能差距</td><td colspan="2">AMD 9654 性能比 Intel 这款强 <strong>50%</strong> 左右</td></tr>
               <tr><td>市场格局</td><td>中低端仍有优势</td><td>高端市场基本被 AMD 垄断</td></tr>
-              <tr><td>胜负手</td><td colspan="2">Intel 生态构建得更好，中低端靠生态守</td></tr>
+              <tr><td>胜负手</td><td colspan="2">Intel 生态构建得更好，中低端靠生态守住份额</td></tr>
             </tbody>
           </table>
         </div>
